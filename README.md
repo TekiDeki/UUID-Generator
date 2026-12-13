@@ -12,7 +12,7 @@ Source: https://github.com/TekiDeki/UUID-Generator
 - Copy any UUID to clipboard
 - Generate multiple UUIDs at once
 - Dark / light theme toggle
-- Works offline — everything runs in your browser
+- Works offline - everything runs in your browser
 - No upload, no server, no tracking
 
 ## Usage
