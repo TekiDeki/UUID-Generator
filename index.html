@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID Generator - TekiDeki</title>
+<meta name="description" content="Generate UUID v4 identifiers. Single file, offline, no upload.">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root { --bg: #0b0f19; --fg: #e5e7eb; --muted: #94a3b8; --accent: #38bdf8; --card: #111827; --border: #1f2937; --ok: #22c55e; --err: #f87171; --input: #1f2937; }
+  .light { --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --accent: #0ea5e9; --card: #ffffff; --border: #cbd5e1; --ok: #15803d; --err: #dc2626; --input: #ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  body { line-height: 1.5; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--card); position: sticky; top: 0; z-index: 10; }
+  .header-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 0.125rem; }
+  .controls { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+  .theme-toggle { background: none; border: 1px solid var(--border); color: var(--fg); padding: 0.4rem 0.6rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.875rem; }
+  .theme-toggle:hover { background: var(--border); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+  .uuid { background: var(--card); border: 1px solid var(--border); border-radius: 0.625rem; padding: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 1.25rem; word-break: break-all; text-align: center; margin-bottom: 1rem; }
+  .uuid.copied { border-color: var(--ok); background: rgba(34,197,94,0.1); }
+  .btn-row { grid-column: 1 / -1; display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  button { background: var(--accent); color: #000; border: none; padding: 0.625rem 1rem; border-radius: 0.625rem; font-weight: 600; cursor: pointer; font-size: 0.9375rem; }
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: var(--border); color: var(--fg); }
+  .batch { grid-column: 1 / -1; margin-top: 1rem; }
+  .batch label { display: block; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.375rem; font-weight: 500; }
+  .batch select { width: 100%; font-family: inherit; font-size: 0.875rem; background: var(--input); color: var(--fg); border: 1px solid var(--border); border-radius: 0.625rem; padding: 0.625rem 0.875rem; outline: none; }
+  .batch-output { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+  .batch-output .uuid-item { background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem; font-size: 0.75rem; word-break: break-all; }
+  .hint { font-size: 0.8125rem; color: var(--muted); margin-top: 0.25rem; grid-column: 1 / -1; }
+  footer { grid-column: 1 / -1; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>UUID Generator</h1>
+        <div class="subtitle">Generate UUID v4 identifiers - no upload, no server.</div>
+      </div>
+      <div class="controls">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">&#9728;</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div>
+      <div class="uuid" id="uuidDisplay">-</div>
+      <div class="btn-row">
+        <button id="genBtn">Generate</button>
+        <button id="copyBtn">Copy</button>
+        <button class="secondary" id="newBtn">New</button>
+      </div>
+    </div>
+    <div>
+      <div class="batch">
+        <label>Batch generate</label>
+        <select id="batchCount">
+          <option value="1">1 UUID</option>
+          <option value="5">5 UUIDs</option>
+          <option value="10">10 UUIDs</option>
+          <option value="25">25 UUIDs</option>
+          <option value="50">50 UUIDs</option>
+          <option value="100">100 UUIDs</option>
+        </select>
+        <div class="batch-output" id="batchOutput"></div>
+      </div>
+      <div class="hint">UUID v4 format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</div>
+    </div>
+  </main>
+  <footer>
+    <div>TekiDeki - small, fast web tools. Privacy first.</div>
+    <div style="margin-left:auto;">
+      <a href="https://paypal.me/TekiDeki" target="_blank" rel="noopener">Sponsor</a>
+    </div>
+  </footer>
+
+<script>
+(function() {
+  'use strict';
+
+  var uuidDisplay = document.getElementById('uuidDisplay');
+  var batchOutput = document.getElementById('batchOutput');
+  var batchCount = document.getElementById('batchCount');
+
+  function generateUUID() {
+    var crypto = window.crypto || window.msCrypto;
+    var arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    arr[6] = (arr[6] & 0x0f) | 0x40; // version 4
+    arr[8] = (arr[8] & 0x3f) | 0x80; // variant 10xx
+    var hex = [];
+    for (var i = 0; i < 16; i++) {
+      hex.push(arr[i].toString(16).padStart(2, '0'));
+    }
+    return hex.join('').match(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/).slice(1).join('-');
+  }
+
+  function display(uuid) {
+    uuidDisplay.textContent = uuid;
+    uuidDisplay.classList.remove('copied');
+  }
+
+  function copy() {
+    var text = uuidDisplay.textContent;
+    if (!text || text === '-') return;
+    navigator.clipboard.writeText(text).then(function() {
+      uuidDisplay.classList.add('copied');
+      setTimeout(function() { uuidDisplay.classList.remove('copied'); }, 1200);
+    });
+  }
+
+  function generateBatch() {
+    var count = parseInt(batchCount.value, 10);
+    var uuids = [];
+    for (var i = 0; i < count; i++) {
+      uuids.push(generateUUID());
+    }
+    batchOutput.innerHTML = '';
+    uuids.forEach(function(u) {
+      var div = document.createElement('div');
+      div.className = 'uuid-item';
+      div.textContent = u;
+      div.title = 'Click to copy';
+      div.addEventListener('click', function() {
+        navigator.clipboard.writeText(u);
+        div.classList.add('copied');
+        setTimeout(function() { div.classList.remove('copied'); }, 800);
+      });
+      batchOutput.appendChild(div);
+    });
+  }
+
+  document.getElementById('genBtn').addEventListener('click', function() {
+    var u = generateUUID();
+    display(u);
+  });
+  document.getElementById('copyBtn').addEventListener('click', copy);
+  document.getElementById('newBtn').addEventListener('click', function() { display('-'); });
+  batchCount.addEventListener('change', generateBatch);
+  document.getElementById('themeToggle').addEventListener('click', function() {
+    document.documentElement.classList.toggle('light');
+  });
+
+  display(generateUUID());
+  generateBatch();
+})();
+</script>
+</body>
+</html>
